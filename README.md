@@ -4,6 +4,12 @@ An open-source, AI-agent-ready NYC apartment hunter that scrapes **StreetEasy**,
 
 Works out of the box with **Claude Code**, **OpenAI Codex**, **OpenClaw**, **Grok**, **Cursor**, or directly from the command line — with **zero `pip install` dependencies** (Python 3.9+ stdlib only).
 
+## What It Looks Like in Notion
+
+![NYC Apartment Listings in Notion](./docs/notion-example.png)
+
+- **Explore a real 148-listing export / Notion CSV template:** [`examples/nyc-apartment-listings-sample.csv`](./examples/nyc-apartment-listings-sample.csv) (see [`examples/README.md`](./examples/README.md) to import it directly into Notion).
+
 ---
 
 ## Quick Start with an AI Agent (Recommended)
@@ -84,6 +90,11 @@ nyc-apt-agent/
 ├── skills/
 │   ├── apt-search/SKILL.md    # OpenClaw / Agent Skill for daily apartment sync
 │   └── apt-qa/SKILL.md        # OpenClaw / Agent Skill for vision photo analysis & QA
+├── docs/
+│   └── notion-example.png     # Screenshot of the populated Notion tracker
+├── examples/
+│   ├── README.md              # How to preview/import the Notion CSV template
+│   └── nyc-apartment-listings-sample.csv  # Real 148-listing Notion export sample
 ├── references/
 │   ├── fetch-guide.md         # StreetEasy SRP scraping & slug reference
 │   └── notion-schema.md       # Notion database schema reference
