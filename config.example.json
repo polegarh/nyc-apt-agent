@@ -1,0 +1,148 @@
+{
+  "profile_name": "My NYC Apartment Search",
+  "search": {
+    "neighborhoods": [
+      {
+        "slug": "west-village",
+        "name": "West Village",
+        "max_street": null
+      },
+      {
+        "slug": "east-village",
+        "name": "East Village",
+        "max_street": null
+      },
+      {
+        "slug": "chelsea",
+        "name": "Chelsea",
+        "max_street": null
+      },
+      {
+        "slug": "williamsburg",
+        "name": "Williamsburg",
+        "max_street": null
+      },
+      {
+        "slug": "upper-east-side",
+        "name": "Upper East Side",
+        "max_street": 86
+      }
+    ],
+    "min_beds": 0,
+    "max_beds": 1,
+    "max_price": 3800,
+    "target_move_in": null,
+    "pages_per_neighborhood": 1,
+    "request_delay_seconds": 1.5
+  },
+  "anchors": {
+    "work": {
+      "label": "Work / Office",
+      "address": "Midtown Manhattan (e.g. Bryant Park / Midtown)",
+      "notes": "Preferred commute under 25 minutes door-to-door"
+    },
+    "grocery": {
+      "label": "Trader Joe's / Whole Foods",
+      "locations": [
+        "14th St / Union Square",
+        "6th Ave & 21st St (Chelsea)",
+        "Bedford Ave (Williamsburg)"
+      ]
+    },
+    "gym": {
+      "label": "Gym (e.g. Life Time, Equinox, Crunch)",
+      "locations": [
+        "Hudson Yards",
+        "West Village",
+        "Williamsburg"
+      ]
+    },
+    "parks": {
+      "label": "Parks & Waterfront",
+      "locations": [
+        "Hudson River Park",
+        "Washington Square Park",
+        "Central Park",
+        "McCarren Park"
+      ]
+    },
+    "custom": []
+  },
+  "weights": {
+    "commute": 30,
+    "price_value": 25,
+    "natural_light": 15,
+    "grocery": 10,
+    "gym": 8,
+    "parks": 6,
+    "neighborhood_vibe": 6,
+    "move_in_timing": 5,
+    "noise_max_penalty": -10
+  },
+  "neighborhood_scores": {
+    "West Village": {
+      "commute": 0.85,
+      "grocery": 0.8,
+      "gym": 0.9,
+      "parks": 0.8,
+      "vibe": 1.0
+    },
+    "East Village": {
+      "commute": 0.65,
+      "grocery": 0.9,
+      "gym": 0.6,
+      "parks": 0.7,
+      "vibe": 0.85
+    },
+    "Chelsea": {
+      "commute": 0.95,
+      "grocery": 1.0,
+      "gym": 0.85,
+      "parks": 0.9,
+      "vibe": 0.85
+    },
+    "Williamsburg": {
+      "commute": 0.45,
+      "grocery": 0.95,
+      "gym": 0.75,
+      "parks": 0.75,
+      "vibe": 0.8
+    },
+    "Upper East Side": {
+      "commute": 0.8,
+      "grocery": 0.5,
+      "gym": 0.75,
+      "parks": 0.9,
+      "vibe": 0.7
+    }
+  },
+  "noisy_streets": [
+    "avenue a",
+    "avenue b",
+    "avenue c",
+    "avenue d",
+    "broadway",
+    "houston",
+    "delancey",
+    "canal",
+    "14th",
+    "23rd",
+    "34th",
+    "42nd"
+  ],
+  "photo_analysis": {
+    "enabled": true,
+    "criteria": [
+      "Natural light (large windows, sunlight, unobstructed views vs. courtyard/basement)",
+      "Kitchen quality (dishwasher, full-size appliances, counter space, modern finishes)",
+      "Overall aesthetics & condition (hardwood floors, layout, renovation quality)"
+    ]
+  },
+  "notion": {
+    "enabled": false,
+    "parent_page_id": "",
+    "listings_db_id": "",
+    "top_picks_db_id": "",
+    "api_version": "2022-06-28"
+  }
+}
