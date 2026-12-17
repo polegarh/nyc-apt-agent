@@ -1,122 +1,88 @@
-# NYC Apartment Agent (`nyc-apt-agent`)
+# nyc-apt-agent
 
-An open-source, AI-agent-ready NYC apartment hunter that scrapes **StreetEasy**, scores every listing out of **100** based on **your personal criteria & proximity anchors** (work/commute, Trader Joe's/Whole Foods, gym like Life Time/Equinox, parks, quiet streets, natural light), evaluates listing photos with vision models, and syncs to **Notion** or local **Markdown/JSON**.
+I built this when I was apartment hunting in NYC and got tired of checking StreetEasy every day and mentally doing the same math over and over.
 
-Works out of the box with **Claude Code**, **OpenAI Codex**, **OpenClaw**, **Grok**, **Cursor**, or directly from the command line — with **zero `pip install` dependencies** (Python 3.9+ stdlib only).
+Most apartment scrapers just pull price, bedrooms, and a link. That's not really how you pick a place to live. When I'm looking at an apartment, I care about whether it actually gets sunlight, how nice the kitchen and finishes look in the photos, whether the street is loud at night, and how annoying the walk is to work, Trader Joe's, or my gym. I hadn't seen a scraper that cared about any of that, so I wired one up to score listings against my own standards and drop everything into Notion.
 
-## Why This Is More Than Just a Scraper
-
-Most apartment scrapers stop at the basics — price, bedrooms, square footage, and a link. When you're actually living in a NYC apartment, those numbers miss the things that make or break daily life.
-
-`nyc-apt-agent` was built to reflect **real personal standards** — and let you tune it to yours:
-
-- **Natural Light:** Infers floor height and exposure from unit clues and uses multimodal vision to check listing photos for real sunlight and open views vs. dark ground-floor, basement, or brick-wall courtyard units.
-- **Quality of Finishing & Kitchen:** Evaluates photos for renovation quality, hardwood floors, layout, counter space, and kitchen details (like whether there's a dishwasher or cramped/dated appliances) — not just a checkbox.
-- **Street & Transit Noise:** Penalizes loud commercial avenues, nightlife corridors, highways, and elevated-train proximity while rewarding quiet residential side streets.
-- **Your Real-Life Proximity Anchors:** Scores every listing around the places *you* actually go every week — your commute to work, your grocery store (Trader Joe's, Whole Foods, etc.), your gym (Life Time, Equinox, etc.), and nearby parks/waterfront.
-- **Your Ranked Priorities:** Through the onboarding questionnaire, you rank what matters most to you so the 100-point score reflects *your* taste, not a generic filter.
-
-## What It Looks Like in Notion
+I cleaned it up and open-sourced it so you can plug in your own neighborhoods, budget, and priorities. You can run it from the terminal or just hand the repo to Claude Code, Codex, OpenClaw, Grok, or Cursor and let it interview you to set everything up.
 
 ![NYC Apartment Listings in Notion](./docs/notion-example.png)
 
-- **Explore a real 148-listing export / Notion CSV template:** [`examples/nyc-apartment-listings-sample.csv`](./examples/nyc-apartment-listings-sample.csv) (see [`examples/README.md`](./examples/README.md) to import it directly into Notion).
+If you want to poke around a real output first, there's a 148-listing export in [`examples/nyc-apartment-listings-sample.csv`](./examples/nyc-apartment-listings-sample.csv) (you can also import it straight into Notion; see [`examples/README.md`](./examples/README.md)).
 
----
+## Using it with an AI agent (easiest way)
 
-## Quick Start with an AI Agent (Recommended)
+Clone the repo, open it in Claude Code, Codex, OpenClaw, Cursor, or drop it into Grok, and say:
 
-Clone the repo and open it in **Claude Code**, **OpenAI Codex**, **OpenClaw**, **Cursor**, or paste the repo into **Grok** / any AI assistant, then say:
+> "Help me set up my NYC apartment search using QUESTIONNAIRE.md, rank my priorities, and run my first StreetEasy search."
 
-> **"Help me set up my NYC apartment search using QUESTIONNAIRE.md, rank my priorities, and run my first StreetEasy search."**
+It will ask you a few quick questions about where you want to live, what places you go to every week, and what matters most to you (light, price, commute, quiet street, grocery/gym distance, etc.). From there it writes a local `config.json` (gitignored so your personal stuff stays on your machine), scrapes StreetEasy, scores everything out of 100, and can look through the listing photos to judge natural light, kitchen setup, and finishes.
 
-Your agent will automatically read [`CLAUDE.md`](./CLAUDE.md) / [`AGENTS.md`](./AGENTS.md) and [`QUESTIONNAIRE.md`](./QUESTIONNAIRE.md), interview you in a friendly conversation, turn your ranked priorities into a personalized 100-point `config.json`, run the StreetEasy crawler, and optionally inspect photos of the top listings with vision AI.
+## Running it yourself (CLI)
 
----
-
-## Quick Start via CLI (No AI Agent Required)
+Only requires Python 3.9+ (no `pip install` needed).
 
 ```bash
 git clone https://github.com/polegarh/nyc-apt-agent.git
 cd nyc-apt-agent
 
-# 1. Answer the friendly questionnaire & rank your priorities
+# 1. Answer a few questions and rank what matters to you
 python3 scripts/setup_wizard.py
 
-# 2. Run a dry-run search and export ranked listings to Markdown + JSON
+# 2. Run a dry-run search and save results locally
 python3 scripts/apt_search.py --dry-run --output-md output/listings.md --output-json output/listings.json
 ```
 
----
+## What it actually scores
 
-## How It Works
+When you run the questionnaire, you rate each factor from 1 to 5 and it builds a 100-point rubric around your answers:
 
-### 1. Friendly Onboarding Questionnaire & Priority Ranking
-Run `python3 scripts/setup_wizard.py` (or let your AI agent interview you via [`QUESTIONNAIRE.md`](./QUESTIONNAIRE.md)):
-- **Basics:** Target NYC neighborhoods (with optional street caps like *Upper East Side max 86th St*), bedroom range (Studio–3+BR), max budget, and target move-in date.
-- **Proximity Anchors:** Your real-world places — work/school commute, favorite grocery store (Trader Joe's, Whole Foods, Wegmans, etc.), gym (Life Time, Equinox, Crunch, etc.), parks/waterfront, or custom anchors.
-- **Priority Ranking (1–5):** Rate how much each factor matters to you. The wizard automatically normalizes your ratings into a **100-point personalized scoring rubric** (`config.json` + `SCORING_RUBRIC.md`).
-- **Privacy first:** `config.json` and `.env` are gitignored so your personal addresses, budget, and API keys stay strictly on your machine.
+- **Light:** checks floor/unit hints (flags basement/ground-floor places, boosts higher floors) and, when you run the photo QA step, looks at the listing photos for real sunlight and open windows.
+- **Finishes & kitchen:** uses vision QA (`skills/apt-qa/SKILL.md`) to look at the photos for things like renovation quality, hardwood floors, layout, counter space, and dishwashers.
+- **Noise:** docks points for loud avenues, nightlife strips, highways, and elevated trains so quiet side streets float to the top.
+- **Commute & daily spots:** scores neighborhoods based on your own work address, grocery store (Trader Joe's, Whole Foods, etc.), gym (Life Time, Equinox, etc.), and nearby parks.
+- **Price & move-in timing:** rewards listings well under your max budget and closer to your target move-in date.
 
-### 2. StreetEasy Search Crawler & Personalized Scorer
-[`scripts/apt_search.py`](./scripts/apt_search.py) fetches StreetEasy search result pages using a mobile User-Agent and parses both Next.js RSC payloads and JSON-LD fallback blocks. Every listing is scored out of 100 against your custom weights and sorted best-first.
+## Syncing to Notion (optional)
 
-### 3. Vision / Photo Analysis & QA (`apt-qa`)
-[`skills/apt-qa/SKILL.md`](./skills/apt-qa/SKILL.md) lets any multimodal AI agent inspect listing photos for:
-- **Natural light** (sunlight, window size, unobstructed views vs. courtyard/basement)
-- **Kitchen quality** (dishwasher, full-size appliances, counter space)
-- **Aesthetics & red flags** (flooring, layout, renovation condition)
-- **Data quality score (0–100)** (link validity, address completeness, price accuracy)
+If you want a Notion board like the screenshot above instead of local Markdown/JSON:
 
-### 4. Optional Notion Sync (One-Command Setup)
-Want a daily-updated Notion board with `Status` (`To Investigate` / `Interested` / `Loved` / `Pass`), `Score /100`, `QA Notes`, and `Top 3 Picks`?
-
-1. Create an internal integration at [notion.so/my-integrations](https://www.notion.so/my-integrations) and share a parent Notion page with it.
-2. Copy `.env.example` to `.env` and set `NOTION_API_KEY`.
-3. Auto-create the databases and wire them into `config.json`:
+1. Create a Notion integration at [notion.so/my-integrations](https://www.notion.so/my-integrations) and share a parent Notion page with it.
+2. Copy `.env.example` to `.env` and add your `NOTION_API_KEY`.
+3. Create the databases automatically:
    ```bash
    python3 scripts/init_notion.py --parent-page-id <YOUR_NOTION_PAGE_ID>
    ```
-4. Sync listings:
+4. Run a sync:
    ```bash
    python3 scripts/apt_search.py
    ```
-   *(The `Status` column belongs to you — the script never overwrites it and only removes stale listings that you marked `Pass`.)*
 
----
+The `Status` column (`To Investigate`, `Would tour`, `Loved`, `Pass`) is yours. The script never overwrites it, and when a listing disappears from StreetEasy it only cleans up ones you already marked `Pass`.
 
-## Repository Structure
+## Repo layout
 
 ```text
 nyc-apt-agent/
-├── README.md                  # You are here
-├── QUESTIONNAIRE.md           # Conversational onboarding interview for AI agents
-├── CLAUDE.md                  # Auto-loaded instructions for Claude Code
-├── AGENTS.md                  # Auto-loaded instructions for Codex / OpenClaw / Grok / Cursor
-├── config.example.json        # Example personalized config & weights
-├── .env.example               # Optional Notion API key template
+├── QUESTIONNAIRE.md        # Conversational setup questions for AI agents
+├── CLAUDE.md / AGENTS.md   # Instructions for Claude Code, Codex, OpenClaw, Grok, Cursor
+├── config.example.json     # Sample config & weights
 ├── scripts/
-│   ├── setup_wizard.py        # Interactive CLI questionnaire + 100-pt rubric generator
-│   ├── apt_search.py          # StreetEasy crawler, scorer, Notion sync & Markdown/JSON export
-│   └── init_notion.py         # One-command Notion database creator
+│   ├── setup_wizard.py     # Interactive terminal questionnaire
+│   ├── apt_search.py       # StreetEasy scraper, scorer, Notion sync & Markdown/JSON export
+│   └── init_notion.py      # Creates the Notion databases for you
 ├── skills/
-│   ├── apt-search/SKILL.md    # OpenClaw / Agent Skill for daily apartment sync
-│   └── apt-qa/SKILL.md        # OpenClaw / Agent Skill for vision photo analysis & QA
+│   ├── apt-search/SKILL.md # Daily apartment search skill
+│   └── apt-qa/SKILL.md     # Photo review & listing data-quality audit skill
 ├── docs/
-│   └── notion-example.png     # Screenshot of the populated Notion tracker
+│   └── notion-example.png
 ├── examples/
-│   ├── README.md              # How to preview/import the Notion CSV template
-│   └── nyc-apartment-listings-sample.csv  # Real 148-listing Notion export sample
-├── references/
-│   ├── fetch-guide.md         # StreetEasy SRP scraping & slug reference
-│   └── notion-schema.md       # Notion database schema reference
+│   └── nyc-apartment-listings-sample.csv
 └── tests/
-    └── test_apt_search.py     # Unit tests (python3 -m unittest)
+    └── test_apt_search.py
 ```
 
----
-
-## Running Tests
+## Tests
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -124,4 +90,4 @@ python3 -m unittest discover -s tests -v
 
 ## License
 
-MIT — see [`LICENSE`](./LICENSE).
+MIT ([`LICENSE`](./LICENSE))
