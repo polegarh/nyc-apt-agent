@@ -4,6 +4,18 @@ An open-source, AI-agent-ready NYC apartment hunter that scrapes **StreetEasy**,
 
 Works out of the box with **Claude Code**, **OpenAI Codex**, **OpenClaw**, **Grok**, **Cursor**, or directly from the command line — with **zero `pip install` dependencies** (Python 3.9+ stdlib only).
 
+## Why This Is More Than Just a Scraper
+
+Most apartment scrapers stop at the basics — price, bedrooms, square footage, and a link. When you're actually living in a NYC apartment, those numbers miss the things that make or break daily life.
+
+`nyc-apt-agent` was built to reflect **real personal standards** — and let you tune it to yours:
+
+- **Natural Light:** Infers floor height and exposure from unit clues and uses multimodal vision to check listing photos for real sunlight and open views vs. dark ground-floor, basement, or brick-wall courtyard units.
+- **Quality of Finishing & Kitchen:** Evaluates photos for renovation quality, hardwood floors, layout, counter space, and kitchen details (like whether there's a dishwasher or cramped/dated appliances) — not just a checkbox.
+- **Street & Transit Noise:** Penalizes loud commercial avenues, nightlife corridors, highways, and elevated-train proximity while rewarding quiet residential side streets.
+- **Your Real-Life Proximity Anchors:** Scores every listing around the places *you* actually go every week — your commute to work, your grocery store (Trader Joe's, Whole Foods, etc.), your gym (Life Time, Equinox, etc.), and nearby parks/waterfront.
+- **Your Ranked Priorities:** Through the onboarding questionnaire, you rank what matters most to you so the 100-point score reflects *your* taste, not a generic filter.
+
 ## What It Looks Like in Notion
 
 ![NYC Apartment Listings in Notion](./docs/notion-example.png)
